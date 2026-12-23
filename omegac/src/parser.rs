@@ -1,11 +1,11 @@
-//! Library responsible for parsing omega files, using BoxBeam's parsall library,
+//! Module responsible for parsing omega files, using BoxBeam's parsall library,
 //! a next-gen parsing library with syntax resembling native rust.
 
 use crate::ast;
 use parsall::{parsers, prelude::*};
 
 parsers! {
-    Program -> ast::Program { @d=Declaration.pad().rep().collect() => ast::Program(d) }
+    pub Program -> ast::Program { @d=Declaration.pad().rep().collect() => ast::Program(d) }
 
     Declaration -> ast::Declaration { @id=Id, "=".pad(), @val=HasVal
         => ast::Declaration::from(id.to_string(), val)}
@@ -13,8 +13,11 @@ parsers! {
     HasVal -> ast::HasValue {
         @v=Value => ast::HasValue::Value(v)
     }
-    Value -> ast::Value {
-        @i=Int => ast::Value::Int(i)
+    pub Value -> ast::Value {
+        @v=Float => ast::Value::Float(v);
+        @v=Int => ast::Value::Int(v);
+        @v=Str => ast::Value::Str(v);
+        @v=Bool => ast::Value::Bool(v);
     }
 
     Float -> f64 { (Digits, '.', Digits.opt()).slice().try_map(str::parse) }
@@ -25,8 +28,16 @@ parsers! {
         "false" => false;
     }
 
-    Access -> ast::Access { @id=Id, '.'.opt(), @fields=FieldValue.delim_by(".").collect()
-        => ast::Access{main: id.to_string(), fields} }
+    pub Call -> ast::Call {
+        @cmd=Access.pad(),
+        @args=HasVal.delim_by(char_filter("", char::is_whitespace)).collect().pad()
+        => ast::Call{cmd, args}
+    }
+    pub Access -> ast::Access {
+        @id=Id, '.'.opt(),
+        @fields=FieldValue.delim_by(".").collect()
+        => ast::Access{main: id.to_string(), fields}
+    }
     FieldValue -> ast::Field {
         pmatch! {
             @i=Int => ast::Field::Idx(i);
@@ -35,7 +46,9 @@ parsers! {
         }
     }
 
-    IdStr { ('a'..='z').or('A'..='Z').or('_'..='_').rep() }
+    IdStr {
+        char_filter("Unable to match IdStr", |c| matches!(c, 'a'..='z' | 'A'..='Z' | '_')).rep()
+    }
     Digits { ('0'..='9').rep() }
     StrChars -> &'source str {
         (['"', '\\'].not(), ..).rep_opt().slice()
@@ -47,5 +60,37 @@ parsers! {
             't' => '\t';
             @c=.. => c;
         }
+    }
+}
+
+#[cfg(test)]
+mod test_parser {
+    use super::*;
+
+    #[test]
+    fn test_value() {
+        Value.try_match_full("42").expect("Test parsing int failed");
+        Value
+            .try_match_full("3.1415")
+            .expect("Test parsing float failed");
+        Value
+            .try_match_full("\"hiii world!\"")
+            .expect("Test parsing str failed");
+        Value
+            .try_match_full("true")
+            .expect("Test parsing int failed");
+    }
+
+    #[test]
+    fn test_field_access() {
+        Access
+            .try_match_full("access.\"first\".2.third")
+            .expect("Test parsing access failed");
+    }
+
+    #[test]
+    fn test_call() {
+        Call.try_match_full("test.call 1 \"second\" true")
+            .expect("Test parsing call failed");
     }
 }

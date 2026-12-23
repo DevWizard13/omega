@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 #[derive(Debug, PartialEq)]
 pub struct Program(pub Vec<Declaration>);
 
@@ -45,9 +47,21 @@ pub enum Field {
 
 #[derive(Debug, PartialEq)]
 pub struct Line {
-    read: Access,
-    op: Access,
-    write: Access,
+    read: Call,
+    op: Vec<Call>,
+    write: Call,
+}
+
+#[derive(Debug, PartialEq)]
+pub struct Match(HashMap<String, Line>);
+
+#[derive(Debug, PartialEq)]
+pub struct Switch(Vec<(Call, Line)>);
+
+#[derive(Debug, PartialEq)]
+pub struct Call {
+    pub cmd: Access,
+    pub args: Vec<HasValue>,
 }
 
 #[derive(Debug, PartialEq)]

@@ -10,4 +10,5 @@ then write data.
 
 Omega is called omega because it's the final letter. It is
 meant to be the final language, after B, C, D, and the others.
-Well, not *literally* the final language, but capable of that.
+Well, not *literally* the final language, but it's a metaphor
+for how it's supposed to be the best language.

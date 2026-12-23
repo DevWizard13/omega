@@ -12,4 +12,4 @@ dependencies = [
 [[package]]
 name = "parsall"
 version = "0.1.0"
-source = "git+https://github.com/boxbeam/parsall#c85dd19d67e2a2dc6d5772b485d71679ab40eb1c"
+source = "git+https://github.com/boxbeam/parsall#60cd54b924dbab8f4527d454c26bce9bab270a2e"

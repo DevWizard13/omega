@@ -2,7 +2,7 @@
 //! a next-gen parsing library with syntax resembling native rust.
 
 use crate::ast;
-use parsall::{parsers, prelude::*};
+use parsall::*;
 
 parsers! {
     pub Program -> ast::Program { @d=Declaration.pad().rep().collect() => ast::Program(d) }
@@ -28,14 +28,17 @@ parsers! {
         "false" => false;
     }
 
+    pub Line -> ast::Line { @ops=Call.pad().delim_by("|").collect(), @write=Write
+        => ast::Line::from(ops, write) }
+    Write -> ast::Access { "|>".pad(), Access }
     pub Call -> ast::Call {
         @cmd=Access.pad(),
-        @args=HasVal.delim_by(char_filter("", char::is_whitespace)).collect().pad()
+        @args=HasVal.delim_by(ArgSeperator).opt().collect().pad()
         => ast::Call{cmd, args}
     }
     pub Access -> ast::Access {
         @id=Id, '.'.opt(),
-        @fields=FieldValue.delim_by(".").collect()
+        @fields=FieldValue.delim_by(".").opt().collect()
         => ast::Access{main: id.to_string(), fields}
     }
     FieldValue -> ast::Field {
@@ -46,8 +49,12 @@ parsers! {
         }
     }
 
-    IdStr {
-        char_filter("Unable to match IdStr", |c| matches!(c, 'a'..='z' | 'A'..='Z' | '_')).rep()
+    ArgSeperator "function arg seperator" {
+        char_filter("", char::is_whitespace).rep(), "|".not()
+    }
+    IdStr "variable ID" {
+        char_filter("Unable to match IdStr",
+            |c| matches!(c, 'a'..='z' | 'A'..='Z' | '_')).rep()
     }
     Digits { ('0'..='9').rep() }
     StrChars -> &'source str {
@@ -86,11 +93,20 @@ mod test_parser {
         Access
             .try_match_full("access.\"first\".2.third")
             .expect("Test parsing access failed");
+        Access
+            .try_match_full("single_access")
+            .expect("Test parsing single access failed");
     }
 
     #[test]
     fn test_call() {
         Call.try_match_full("test.call 1 \"second\" true")
             .expect("Test parsing call failed");
+    }
+
+    #[test]
+    fn test_line() {
+        Line.try_match_full("my_list.1.second true | transform | cmd.subcmd |> out")
+            .expect("Test parsing line failed");
     }
 }

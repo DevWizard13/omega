@@ -1,0 +1,7 @@
+[package]
+name = "omegac"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+parsall = { git = "https://github.com/boxbeam/parsall" }

@@ -1,0 +1,7 @@
+# a clone of the Unix command `cat` written in omega
+
+main &str = (args: &str) {
+	in $> read_file | match
+		Ok => |> out
+		Err => panic
+}

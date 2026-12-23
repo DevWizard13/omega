@@ -1,6 +1,6 @@
-[package]
+[workspace]
 name = "omega"
-version = "0.1.0"
-edition = "2024"
+members = ["omegac"]
+resolver = "3"
 
-[dependencies]
+[workspace.dependencies]

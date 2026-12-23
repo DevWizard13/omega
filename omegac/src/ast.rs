@@ -28,6 +28,7 @@ pub enum Value {
     Float(f64),
     Bool(bool),
     Str(String),
+    Char(char),
     Mut(Box<Value>),
     Ref(Box<Value>),
 }

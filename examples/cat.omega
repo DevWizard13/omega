@@ -7,6 +7,6 @@ main = &str -> {
 
 	in | read_file | match {
 		Ok => |> out
-		Err => panic
+		Err => panic "file not found or unreadable"
 	} ->> String
 }

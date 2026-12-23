@@ -17,12 +17,14 @@ parsers! {
         @v=Float => ast::Value::Float(v);
         @v=Int => ast::Value::Int(v);
         @v=Str => ast::Value::Str(v);
+        @v=Char => ast::Value::Char(v);
         @v=Bool => ast::Value::Bool(v);
     }
 
     Float -> f64 { (Digits, '.', Digits.opt()).slice().try_map(str::parse) }
     Int -> i64 { Digits.slice().try_map(str::parse) }
     Str -> String { '"', StrChars.delim_by_opt(EscapeSeq).join(), '"' }
+    Char -> char { "'", StrChar.or(EscapeSeq), "'" }
     Bool -> bool {
         "true" => true;
         "false" => false;
@@ -60,6 +62,11 @@ parsers! {
     StrChars -> &'source str {
         (['"', '\\'].not(), ..).rep_opt().slice()
     }
+    StrChar -> char {
+        (['"', '\\'].not(), ..)
+            .slice()
+            .map(|s| s.chars().into_iter().collect::<Vec<char>>()[0])
+    }
     EscapeSeq -> char {
         '\\', pmatch! {
             'r' => '\r';
@@ -77,6 +84,12 @@ mod test_parser {
     #[test]
     fn test_value() {
         Value.try_match_full("42").expect("Test parsing int failed");
+        Value
+            .try_match_full("'c'")
+            .expect("Test parsing char failed");
+        Value
+            .try_match_full("'\n'")
+            .expect("Test parsing escaped char failed");
         Value
             .try_match_full("3.1415")
             .expect("Test parsing float failed");

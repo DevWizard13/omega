@@ -20,6 +20,19 @@ parsers! {
         @v=Char => ast::Value::Char(v);
         @v=Bool => ast::Value::Bool(v);
     }
+    Type -> ast::Type {
+        pmatch! {
+            "int" => ast::Type::Int;
+            "str" => ast::Type::Str;
+            "char" => ast::Type::Char;
+            "float" => ast::Type::Float;
+            "bool" => ast::Type::Bool;
+            "&", @r=Type => ast::Type::Ref(Box::new(r));
+            "mut".pad(), @m=Type => ast::Type::Mut(Box::new(m));
+            "...", @m=Type => ast::Type::Many(Box::new(m));
+            "?", @o=Type => ast::Type::Option(Box::new(o));
+        }
+    }
 
     Float -> f64 { (Digits, '.', Digits.opt()).slice().try_map(str::parse) }
     Int -> i64 { Digits.slice().try_map(str::parse) }
@@ -28,6 +41,14 @@ parsers! {
     Bool -> bool {
         "true" => true;
         "false" => false;
+    }
+    Func -> ast::Func {
+        @input=Type.delim_by(Comma).collect().pad(),
+        "->".pad(),
+        @body=Line.rep().collect().pad(),
+        "->>".pad(),
+        @out=Type.pad()
+        => ast::Func::from(input, body, out)
     }
 
     pub Line -> ast::Line { @ops=Call.pad().delim_by("|").collect(), @write=Write
@@ -58,6 +79,7 @@ parsers! {
         char_filter("Unable to match IdStr",
             |c| matches!(c, 'a'..='z' | 'A'..='Z' | '_')).rep()
     }
+    Comma { ",".pad() }
     Digits { ('0'..='9').rep() }
     StrChars -> &'source str {
         (['"', '\\'].not(), ..).rep_opt().slice()

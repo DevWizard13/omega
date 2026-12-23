@@ -17,3 +17,12 @@ confuse that one and this one.
 
 The fundamental goal of omega is this: to make a language that's
 both capable and not miresable to use.
+
+## Licence
+
+Copyright (c) DevWizard and contributors. This is free software,
+licenced under the GPL v3 or later licence. See LICENCE for
+details.
+
+Some parts of this software may be licenced under different licences,
+such as LGPL v3. See individual directories for details.

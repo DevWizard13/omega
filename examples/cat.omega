@@ -1,12 +1,23 @@
-# a clone of the Unix command `cat` written in omega
+#> a clone of the Unix command `cat` written in omega
 
-main = &str -> {
+# the first argument is stdin, or the piped input, and
+# the ones following that are arguments
+
+## & denotes a reference, ? denotes an optional, and ...*type*
+## denotes that any number of that type is acceptable at input
+## This is different from a list because a list requires you to
+## do `command list_name`, wheras with ...type you can do
+## 	`command one two three four` or `command one` or `command one two`
+## and it'll automatically be converted to a list
+main = ?&str, ...&str, -> {
 	# | directs output into input, and |> writes
 	# this is the ultimate fundamental pattern, a line starts with
 	# a read and ends with a write, with any number of operations between
 
-	in | read_file | match {
-		Ok => |> out
-		Err => panic "file not found or unreadable"
-	} ->> String
+	in | for "i" {
+		i | read_file | match {
+			Ok => |> out
+			Err => panic "file not found or unreadable"
+		} ->> String
+	}
 }

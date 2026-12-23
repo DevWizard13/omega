@@ -82,9 +82,24 @@ pub struct Call {
 #[derive(Debug, Clone, PartialEq)]
 pub struct Func {
     input: Type,
-    args: Vec<Declaration>,
+    args: Vec<Type>,
     lines: Vec<Line>,
     out: Type,
+}
+
+impl Func {
+    pub fn from(input: Vec<Type>, body: Vec<Line>, out: Type) -> Self {
+        Self {
+            input: input[0].clone(),
+            args: if input.len() > 1 {
+                input[1..input.len()].to_vec()
+            } else {
+                vec![]
+            },
+            lines: body,
+            out,
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -92,7 +107,10 @@ pub enum Type {
     Int,
     Float,
     Str,
+    Char,
     Bool,
     Mut(Box<Type>),
     Ref(Box<Type>),
+    Many(Box<Type>),
+    Option(Box<Type>),
 }

@@ -1,0 +1,10 @@
+# a clone of the Unix command `cp` written in omega
+
+fn main = nil, &str, &str, ->
+	first = { read_file arg.1 }
+	second = { create_file arg.2 | match {
+		Ok => super
+		Err => read_file arg.2 | expect "failed to create or read file"
+	}
+	first |> second
+->> nil

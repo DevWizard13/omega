@@ -25,6 +25,16 @@ parsers! {
         "false" => false;
     }
 
+    Access -> ast::Access { @id=Id, '.'.opt(), @fields=FieldValue.delim_by(".").collect()
+        => ast::Access{main: id.to_string(), fields} }
+    FieldValue -> ast::Field {
+        pmatch! {
+            @i=Int => ast::Field::Idx(i);
+            @i=Str => ast::Field::Name(i);
+            @i=Id => ast::Field::Id(i.to_string());
+        }
+    }
+
     IdStr { ('a'..='z').or('A'..='Z').or('_'..='_').rep() }
     Digits { ('0'..='9').rep() }
     StrChars -> &'source str {

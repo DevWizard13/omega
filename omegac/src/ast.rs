@@ -32,8 +32,8 @@ pub enum Value {
 
 #[derive(Debug, PartialEq)]
 pub struct Access {
-    main: String,
-    fields: Vec<Field>,
+    pub main: String,
+    pub fields: Vec<Field>,
 }
 
 #[derive(Debug, PartialEq)]

@@ -1,7 +1,12 @@
 # a clone of the Unix command `cat` written in omega
 
-main &str = (args: &str) {
-	in $> read_file | match
+main = &str -> {
+	# $> reads, | directs output into input, and |> writes
+	# this is the ultimate fundamental pattern, a line starts with
+	# a read and ends with a write, with any number of operations between
+
+	in $> read_file | match {
 		Ok => |> out
 		Err => panic
+	} ->> String
 }

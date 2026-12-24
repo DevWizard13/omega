@@ -104,6 +104,7 @@ impl Func {
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Type {
+    Nil,
     Int,
     Float,
     Str,

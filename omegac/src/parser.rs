@@ -22,6 +22,7 @@ parsers! {
     }
     Type -> ast::Type {
         pmatch! {
+            "nil" => ast::Type::Nil;
             "int" => ast::Type::Int;
             "str" => ast::Type::Str;
             "char" => ast::Type::Char;
@@ -42,9 +43,9 @@ parsers! {
         "true" => true;
         "false" => false;
     }
-    Func -> ast::Func {
+    pub Func -> ast::Func {
         @input=Type.delim_by(Comma).collect().pad(),
-        "->".pad(),
+        Comma.opt(), "->".pad(),
         @body=Line.rep().collect().pad(),
         "->>".pad(),
         @out=Type.pad()
@@ -143,5 +144,11 @@ mod test_parser {
     fn test_line() {
         Line.try_match_full("my_list.1.second true | transform | cmd.subcmd |> out")
             .expect("Test parsing line failed");
+    }
+
+    #[test]
+    fn test_func() {
+        Func.try_match_full("str,->  str read | transform |> write ->> nil")
+            .expect("test parsing functions");
     }
 }

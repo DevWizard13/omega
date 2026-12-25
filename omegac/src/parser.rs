@@ -84,7 +84,7 @@ parsers! {
     StrChar -> char {
         (['"', '\\'].not(), ..)
             .slice()
-            .map(|s| s.chars().into_iter().collect::<Vec<char>>()[0])
+            .map(|s: &str| s.chars().into_iter().collect::<Vec<char>>()[0])
     }
     EscapeSeq -> char {
         '\\', pmatch! {

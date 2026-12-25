@@ -30,8 +30,6 @@ parsers! {
             "bool" => ast::Type::Bool;
             "&", @r=Type => ast::Type::Ref(Box::new(r));
             "mut".pad(), @m=Type => ast::Type::Mut(Box::new(m));
-            "...", @m=Type => ast::Type::Many(Box::new(m));
-            "?", @o=Type => ast::Type::Option(Box::new(o));
         }
     }
 
@@ -44,25 +42,23 @@ parsers! {
         "false" => false;
     }
     pub Func -> ast::Func {
-        @input=Type.delim_by(Comma).collect().pad(),
-        Comma.opt(), "->".pad(),
-        @body=Line.rep().collect().pad(),
-        "->>".pad(),
-        @out=Type.pad()
-        => ast::Func::from(input, body, out)
+        @input=Type.delim_by(Comma).collect().wrapped("(", ")"),
+        Sep, @body=Line.pad().rep().collect().wrapped("{", "}")
+        => ast::Func::from(input, body, ast::Type::Nil)
     }
 
-    pub Line -> ast::Line { @ops=Call.pad().delim_by("|").collect(), @write=Write
+    pub Line -> ast::Line { @ops=Call.pad().delim_by(LnDelim).collect(), @write=Write
         => ast::Line::from(ops, write) }
+    LnDelim { Digits.not(), ".", Digits.not() }
     Write -> ast::Access { "|>".pad(), Access }
     pub Call -> ast::Call {
         @cmd=Access.pad(),
-        @args=HasVal.delim_by(ArgSeperator).opt().collect().pad()
-        => ast::Call{cmd, args}
+        @args=HasVal.delim_by(Comma).collect().wrapped("(", ")").pad().opt()
+        => ast::Call{cmd, args: args.unwrap_or(vec![])}
     }
     pub Access -> ast::Access {
-        @id=Id, '.'.opt(),
-        @fields=FieldValue.delim_by(".").opt().collect()
+        @id=Id, ':'.opt(),
+        @fields=FieldValue.delim_by(":").opt().collect()
         => ast::Access{main: id.to_string(), fields}
     }
     FieldValue -> ast::Field {
@@ -127,7 +123,7 @@ mod test_parser {
     #[test]
     fn test_field_access() {
         Access
-            .try_match_full("access.\"first\".2.third")
+            .try_match_full("access:\"first\":2:third")
             .expect("Test parsing access failed");
         Access
             .try_match_full("single_access")
@@ -136,19 +132,21 @@ mod test_parser {
 
     #[test]
     fn test_call() {
-        Call.try_match_full("test.call 1 \"second\" true")
+        Call.try_match_full("test:call(1, \"second\", true)")
             .expect("Test parsing call failed");
     }
 
     #[test]
     fn test_line() {
-        Line.try_match_full("my_list.1.second true | transform | cmd.subcmd |> out")
+        Line.try_match_full("my_list:1:second(true) . transform . cmd:subcmd |> out")
             .expect("Test parsing line failed");
     }
 
     #[test]
     fn test_func() {
-        Func.try_match_full("str,->  str read | transform |> write ->> nil")
-            .expect("test parsing functions");
+        //let func = "(str, str, str) { read:1:\"two\" . transform |> write }";
+        let func = "(str) { command |> write next_cmd |> write }";
+        println!("Function len: {}", func.len());
+        Func.try_match_full(func).expect("test parsing functions");
     }
 }

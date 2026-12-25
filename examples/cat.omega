@@ -1,23 +1,30 @@
 #> a clone of the Unix command `cat` written in omega
 
-# the first argument is stdin, or the piped input, and
-# the ones following that are arguments
+# the fundamental unit of omega is the read/transform/write
+# pipeline
+# anything that stores data rather than outputting data,
+# such as files, the console, a GUI, or mutable variables
+# are written using the syntax `val |> writable`
 
-## & denotes a reference, ? denotes an optional, and ...*type*
-## denotes that any number of that type is acceptable at input
-## This is different from a list because a list requires you to
-## do `command list_name`, wheras with ...type you can do
-## 	`command one two three four` or `command one` or `command one two`
-## and it'll automatically be converted to a list
-main = ?&str, ...&str, -> {
-	# | directs output into input, and |> writes
-	# this is the ultimate fundamental pattern, a line starts with
-	# a read and ends with a write, with any number of operations between
+# as for data transformation, all methods take a certain number
+# of arguments
+# the first argument can be replaced by piping data in using the
+# `.` character
+# in other words, `a . b(c, d)` == `b(a, c, d)`
+# use this to create large pipes of data
 
-	in | for "i" {
-		i | read_file | match {
-			Ok => |> out
-			Err => panic "file not found or unreadable"
-		} ->> String
-	}
+# assignment and function delcaration work the same way, ie
+# you just put `x = y` to declare anything, y being a variable
+# or closure
+
+main = (x) {
+	# x is the input, read_file reads a file,
+	# and out is an alias to the output of a function,
+	# similar to return in most languages
+	# it also doubles as the console in the `main` function
+
+	x . read_file |> out
+
+	# this would be equivelent to
+	# `read_file(x) |> out`
 }

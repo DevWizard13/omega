@@ -69,9 +69,6 @@ parsers! {
         }
     }
 
-    ArgSeperator "function arg seperator" {
-        char_filter("", char::is_whitespace).rep(), "|".not()
-    }
     IdStr "variable ID" {
         char_filter("Unable to match IdStr",
             |c| matches!(c, 'a'..='z' | 'A'..='Z' | '_')).rep()
@@ -145,7 +142,7 @@ mod test_parser {
     #[test]
     fn test_func() {
         //let func = "(str, str, str) { read:1:\"two\" . transform |> write }";
-        let func = "(str) { command |> write next_cmd |> write }";
+        let func = "(str) { command . transform(1) |> write next_cmd |> write }";
         println!("Function len: {}", func.len());
         Func.try_match_full(func).expect("test parsing functions");
     }

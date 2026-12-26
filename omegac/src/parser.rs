@@ -146,4 +146,12 @@ mod test_parser {
         println!("Function len: {}", func.len());
         Func.try_match_full(func).expect("test parsing functions");
     }
+
+    #[test]
+    #[should_panic]
+    fn test_panic() {
+        let func = "(str { command.1 : transform(1) |> write next_cmd |> write }";
+        println!("Function len: {}", func.len());
+        Func.try_match_full(func).expect("test parsing functions");
+    }
 }
